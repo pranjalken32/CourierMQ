@@ -1,0 +1,55 @@
+server:
+  error:
+    include-message: never
+    include-binding-errors: never
+  shutdown: graceful
+spring:
+  application:
+    name: couriermq
+  data:
+    mongodb:
+      uri: ${COURIERMQ_MONGO_URI:mongodb://localhost:27017/couriermq}
+      auto-index-creation: true
+    redis:
+      url: ${COURIERMQ_REDIS_URL:redis://localhost:6379}
+      timeout: 2s
+  kafka:
+    bootstrap-servers: ${COURIERMQ_KAFKA:localhost:9092}
+    admin:
+      fail-fast: true
+    producer:
+      acks: all
+      properties:
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 6000
+    consumer:
+      group-id: couriermq-workers
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
+  task:
+    scheduling:
+      pool:
+        size: 2
+management:
+  metrics:
+    distribution:
+      percentiles-histogram:
+        couriermq.delivery.latency: true
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+couriermq:
+  admin-token: ${COURIERMQ_ADMIN_TOKEN:}
+  allowed-hosts: ${COURIERMQ_ALLOWED_HOSTS:}
+  demo-enabled: ${COURIERMQ_DEMO_ENABLED:false}
+  port: ${server.port:8080}

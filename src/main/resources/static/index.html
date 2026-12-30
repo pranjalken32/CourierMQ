@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>CourierMQ Console</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">Courier<span>MQ</span></div>
+    <nav aria-label="Console sections">
+      <a href="#deliveries-panel">Deliveries</a>
+      <a href="#endpoints-panel">Endpoints</a>
+      <a href="/swagger-ui.html">API docs</a>
+    </nav>
+    <div class="access-slot">
+      <form id="access">
+        <label for="token">Admin token</label>
+        <input id="token" type="password" autocomplete="off" required>
+        <button class="btn primary">Connect</button>
+      </form>
+      <div id="connected" hidden>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="conn-text">Connected · refreshes every 3 s</span>
+        <button id="disconnect" type="button" class="btn ghost">Disconnect</button>
+      </div>
+    </div>
+  </header>
+
+  <p id="notice" role="status">Enter your admin token to load endpoints and deliveries.</p>
+
+  <div class="demo" id="demo-strip">
+    <div class="step" id="step-register">
+      <i aria-hidden="true">1</i>
+      <div><b>Register a demo receiver</b><br><span class="sub">Use OK, Flaky, or Fail in Register endpoint.</span></div>
+    </div>
+    <div class="step" id="step-publish">
+      <i aria-hidden="true">2</i>
+      <div><b>Publish an event</b><br><span class="sub">Publish order.created from the Publish panel.</span></div>
+    </div>
+    <div class="step" id="step-replay">
+      <i aria-hidden="true">3</i>
+      <div><b>Watch the retry, then replay</b><br><span class="sub">Retries appear as pale copies in Deliveries.</span></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="panel" id="deliveries-panel" aria-label="Deliveries">
+      <div class="tabs" role="group" aria-label="Delivery status filter">
+        <button type="button" class="tab on" data-status="" aria-pressed="true">All<em></em></button>
+        <button type="button" class="tab" data-status="DELIVERED" aria-pressed="false">Delivered<em></em></button>
+        <button type="button" class="tab" data-status="RETRYING" aria-pressed="false">Retrying<em></em></button>
+        <button type="button" class="tab" data-status="DLQ" aria-pressed="false">DLQ<em></em></button>
+        <button type="button" class="tab" data-status="QUEUED" aria-pressed="false">Queued<em></em></button>
+        <span class="guide" id="guide" hidden></span>
+      </div>
+      <div class="table-scroll">
+        <table id="deliveries-table">
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Event</th>
+              <th scope="col">Copies</th>
+              <th scope="col" class="col-lr">Last result</th>
+              <th scope="col" class="col-created">Created</th>
+              <th scope="col"><span class="vh">Action</span></th>
+            </tr>
+          </thead>
+          <tbody id="deliveries-empty"><tr><td colspan="6" class="empty-cell">Connect with your admin token to see the latest 100 deliveries.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="counts-note">Counts cover the latest 100 deliveries.</p>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Publish event</h2>
+        <form id="publish" class="form">
+          <label for="type">Event type</label>
+          <input id="type" name="type" class="field" value="order.created" required>
+          <label for="idempotency">Idempotency key <small>optional</small></label>
+          <input id="idempotency" name="key" class="field" maxlength="128" placeholder="order-42-created">
+          <label for="payload">Payload</label>
+          <textarea id="payload" name="payload" class="field mono" rows="5" required>{"orderId":"42"}</textarea>
+          <button class="btn primary">Publish</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Register endpoint</h2>
+        <form id="register" class="form">
+          <label for="endpoint-url">Target URL</label>
+          <input id="endpoint-url" name="url" type="url" class="field" required placeholder="https://webhook.example/events">
+          <div class="examples">
+            <span>Demo receivers:</span>
+            <button type="button" class="btn ghost chip" data-demo="ok">OK</button>
+            <button type="button" class="btn ghost chip" data-demo="flaky">Flaky</button>
+            <button type="button" class="btn ghost chip" data-demo="fail">Fail</button>
+          </div>
+          <label for="secret">Signing secret</label>
+          <div class="row">
+            <input id="secret" name="secret" type="password" class="field" autocomplete="off" minlength="16" maxlength="256" required>
+            <button id="generate" type="button" class="btn ghost">Generate</button>
+          </div>
+          <label for="subscriptions">Subscribed event types</label>
+          <input id="subscriptions" name="eventTypes" class="field" value="order.created" required>
+          <div class="row split">
+            <label>RPM <input name="rateLimitRpm" type="number" class="field" min="1" max="6000" value="60" required></label>
+            <label>Max retries <input name="maxRetries" type="number" class="field" min="0" max="10" value="2" required></label>
+          </div>
+          <button class="btn primary">Register</button>
+        </form>
+      </section>
+
+      <section class="panel" id="endpoints-panel">
+        <h2>Endpoints · <span id="endpoint-count"></span></h2>
+        <ul id="endpoints" class="entries"><li class="empty">Connect to list endpoints.</li></ul>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>
