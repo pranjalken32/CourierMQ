@@ -1,0 +1,12 @@
+.git
+target
+.env
+.env.*
+ops
+docs
+src/test
+.idea
+.vscode
+*.zip
+*.pem
+*.key
